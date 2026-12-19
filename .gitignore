@@ -1,0 +1,10 @@
+/build*/
+/Release/
+/versions.csv
+/.vs/
+*.dll
+*.pdb
+*.obj
+*.exe
+*.log
+*.user

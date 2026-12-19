@@ -1,0 +1,16 @@
+pv_950.monitor.object_set_id=7055
+pv_950.monitor.object_set_name=STGPV70214
+pv_950.monitor.texture_slot=0
+pv_950.monitor.uv_space=atlas
+pv_950.monitor.expected_texture_id=1005298
+pv_950.monitor.expected_texture_name=F_SEKAI_STGPV70214_RENDER
+pv_950.monitor.length=1
+pv_950.monitor.0.object_id=4
+pv_950.monitor.0.object_name=STGPV70214_EFF_MIRROR_B
+pv_950.monitor.0.mesh_name=SubMonitor
+pv_950.monitor.0.camera=0
+pv_950.monitor.0.character=0
+pv_950.monitor.0.tiling.x=1
+pv_950.monitor.0.tiling.y=1
+pv_950.monitor.0.offset.x=0
+pv_950.monitor.0.offset.y=0
