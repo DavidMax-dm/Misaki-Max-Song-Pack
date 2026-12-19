@@ -26,7 +26,7 @@ Ninja 产物位于 build-ninja/bin。可将 PackDLLs 换为表中模块目录的
 感谢 ReDIVA 和 DivaModLoader 的开发者公开分享源码。
 
 - [ReDIVA](https://github.com/korenkonder/ReDIVA) 的部分实现帮助我们理解游戏文件格式和资源加载流程。
-- DivaModLoader 的部分实现帮助我们分析插件加载流程以及插件与游戏之间的交互方式。
+- [DivaModLoader](https://github.com/blueskythlikesclouds/DivaModLoader) 的部分实现帮助我们分析插件加载流程以及插件与游戏之间的交互方式。
 
 我们通过阅读这些实现来理解相关机制，再根据本项目的功能需求重新编写相应逻辑。我们没有直接复制这两个项目的实现代码，也没有将这两个项目的源码作为提示材料交给 AI 生成对应实现。项目开发过程中使用了 OpenAI Codex 辅助编程和测试。
 
