@@ -1,34 +1,41 @@
 # Misaki & Max Song Pack
 
-在 Windows 上安装 Visual Studio 2022（使用 C++ 的桌面开发、Windows SDK）和 CMake 3.20 或更高版本。运行 build.cmd 生成 build/MisakiMaxSongPackMods.sln 并编译三个 x64 Release 插件。产物位于 build/bin/Release，不会自动安装。
+本仓库提供 Windows x64 版的两个 Project DIVA Mega Mix+ 插件源码。歌曲、舞台、PV 数据和游戏本体需另行准备。
 
-| 模块目录 | 功能 | 游戏模组内相对路径 |
+| 目录 | 输出 | 功能 |
 | --- | --- | --- |
-| src/MisakiMaxSongPack | 效果脚本、PV 脚本、眼部材质、轮廓光等 | Misaki&MaxSongPack.dll |
-| src/SekaiPostEffects | 后处理、景深、相机装饰等 | plugins/SekaiPostEffects.dll |
-| src/SubCamera | 副相机与监视器渲染 | plugins/SubCamera.dll |
+| [MnM](MnM) | `Misaki&MaxSongPack.dll` | 扩展脚本、角色眼睛、HRC UV 动画、相机身高适配、子相机、相机装饰、XHD Rim、完整反射 |
+| [SekaiPostEffects](SekaiPostEffects) | `SekaiPostEffects.dll` | SEKAI 后处理、景深、镜头光晕、颜色调整及与 MNM 的渲染联动 |
 
-src/Shared/TextureLoader.cpp 负责 WIC 图片解码、DDS 解析、Mip 生成与 TXP 打包。extern 下保留 Detours、MinHook 和 TOML 头文件。
+## 编译
 
-本仓库仅提供源码和构建所需的资源与依赖。编译完成后，按照表中路径手动放置三个 DLL。
+使用 Visual Studio 2022 的 C++ 桌面开发工具、Windows SDK 和 CMake 3.20 或更高版本。在仓库根目录运行 `build.cmd`，两个 DLL 会输出到 `build/bin/Release`。编译不会自动安装插件。
 
-如果 Visual Studio 生成器不可用，可使用 build.cmd ninja。使用 Ninja 时，在 VS 2022 x64 开发者命令提示符中运行
+也可在 x64 Native Tools 命令提示符中运行 `build.cmd ninja`，需要将 Ninja 加入 PATH。输出目录为 `build-ninja/bin`。
 
-~~~bat
-cmake -S . -B build-ninja -G Ninja -DCMAKE_NINJA_CMCLDEPS_RC=OFF -DCMAKE_BUILD_TYPE=Release
-cmake --build build-ninja --target PackDLLs --parallel 6
-~~~
+## 安装
 
-Ninja 产物位于 build-ninja/bin。可将 PackDLLs 换为表中模块目录的最后一段来单独编译。
+将两份 DLL 放在歌曲包的 config.toml 旁，在现有 dll 数组中保留其他必需插件并加入以下两个文件名。
 
-## 参考项目与实现方式
+```toml
+dll = ["Misaki&MaxSongPack.dll", "SekaiPostEffects.dll"]
 
-感谢 ReDIVA 和 DivaModLoader 的开发者公开分享源码。
+[reflection]
+resolution_scale = 4
+```
 
-- [ReDIVA](https://github.com/korenkonder/ReDIVA) 的部分实现帮助我们理解游戏文件格式和资源加载流程。
-- [DivaModLoader](https://github.com/blueskythlikesclouds/DivaModLoader) 的部分实现帮助我们分析插件加载流程以及插件与游戏之间的交互方式。
+Sekai 也支持放在 plugins 子目录，使用该布局时将对应条目改为 `plugins/SekaiPostEffects.dll`。只加载一份。完整反射和子相机已集成到 MNM，请勿同时启用独立的 FullReflection.dll 和 SubCamera.dll。
 
-我们通过阅读这些实现来理解相关机制，再根据本项目的功能需求重新编写相应逻辑。我们没有直接复制这两个项目的实现代码，也没有将这两个项目的源码作为提示材料交给 AI 生成对应实现。项目开发过程中使用了 OpenAI Codex 辅助编程和测试。
+## 回归测试
 
-上述说明仅涉及这两个参考项目。本项目直接使用的第三方库包括 Microsoft Detours、MinHook 和 toml++，相关文件位于 `extern/`，各自的版权和许可声明仍然适用。
+```bat
+cmake -S . -B build-test -G "Visual Studio 17 2022" -A x64 -DBUILD_TESTING=ON
+cmake --build build-test --config Release --parallel
+ctest --test-dir build-test -C Release --output-on-failure
+```
 
+Sekai 测试程序单独运行。SekaiPostEffectsSyncTest 的完整 GPU 测试需要额外的本地测试素材。
+
+## 依赖和资源
+
+extern 包含构建所需的 Detours x64 静态库和头文件、MinHook、zlib、TOML 支持及贴图读取代码。第三方组件沿用各自许可。MNM 的着色器和遮罩由资源编译器嵌入 DLL。日常编译使用已生成的资源。可选的 XHDRim/generate.py 依赖额外的着色器工作目录、Pillow 和 fxc.exe，运行前需设置 DIVA_SHADER_TOOLS 和 DIVA_SHADER_CSO。
